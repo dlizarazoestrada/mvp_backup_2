@@ -1,0 +1,113 @@
+# MVP for Mental Health Quality
+
+This project is a proof-of-concept (PoC) application designed to connect to an Emotiv EPOC X EEG headset, receive real-time brainwave data, and display a "mental health score" based on the Alpha/Beta brainwave ratio.
+
+The application uses a hybrid architecture for a seamless user experience:
+- A **Python backend** (using Flask & Socket.IO) handles the connection to the Emotiv Cortex API, processes data, and serves the frontend.
+- A **Web Frontend** (HTML, CSS, JS) provides a user-friendly interface that runs locally in the user's browser.
+
+This project also includes a **mock server** to allow for full application testing without a physical Emotiv device.
+
+---
+
+## Prerequisites
+
+Before running this application, you must have the following installed:
+
+1.  **Python:** [Python 3.10+](https://www.python.org/downloads/) is recommended.
+2.  **EMOTIV Launcher:** (For real device use only) The official Emotiv software must be installed and running.
+3.  **Developer Credentials:** (For real device use only) You need a `Client ID` and `Client Secret` from your Emotiv developer account.
+
+---
+
+## Project Setup
+
+Follow these steps to configure the project for the first time.
+
+1.  **Navigate to the Project Root:**
+    Open your terminal in the root directory of the project.
+
+2.  **Create and Activate a Virtual Environment** (Recommended):
+    ```bash
+    # Create the environment
+    python -m venv venv
+
+    # Activate it
+    # On Windows
+    .\venv\Scripts\activate
+    # On macOS/Linux
+    source venv/bin/activate
+    ```
+
+3.  **Install Dependencies:**
+    Install all the required Python libraries from the `requirements.txt` file located in the `backend` directory.
+    ```bash
+    pip install -r backend/requirements.txt
+    ```
+
+4.  **Configure Credentials:**
+    -   In the project's **root directory**, find the file named `.env.example`.
+    -   Make a copy of this file and rename the copy to `.env`.
+    -   Open the new `.env` file and replace the placeholder values with your actual `CLIENT_ID` and `CLIENT_SECRET`.
+
+---
+
+## How to Run the Application
+
+You can run the application in two modes: **Mock Mode** (for development without a device) or **Live Mode** (with a real Emotiv headset).
+
+### 1. Running in Mock Mode (Recommended for Testing)
+
+This mode simulates an Emotiv device, allowing you to test the full application flow without any hardware.
+
+1.  **Set the Mock Flag:**
+    -   Open the `backend/config.py` file.
+    -   Ensure the `USE_MOCK_SERVER` flag is set to `True`.
+        ```python
+        USE_MOCK_SERVER = True
+        ```
+
+2.  **Start the Mock Server:**
+    In your terminal (from the project root), run:
+    ```bash
+    python backend/cortex_mock_server.py
+    ```
+    Keep this terminal open.
+
+3.  **Start the Main Application:**
+    Open a **second terminal** (from the project root, with the virtual environment activated) and run:
+    ```bash
+    python backend/main.py
+    ```
+
+A new tab should automatically open in your browser at `http://127.0.0.1:5000`.
+
+### 2. Running in Live Mode (with a Real Headset)
+
+1.  **Set the Live Flag:**
+    -   Open `backend/config.py` and set `USE_MOCK_SERVER` to `False`.
+        ```python
+        USE_MOCK_SERVER = False
+        ```
+    -   Ensure your `.env` file is correctly filled with your credentials.
+
+2.  **Ensure EMOTIV Launcher is running** and your headset is connected.
+
+3.  **Start the Main Application:**
+    In your terminal (from the project root, with the virtual environment activated), run:
+    ```bash
+    python backend/main.py
+    ```
+
+The application will open in your browser and attempt to connect to the real Emotiv Launcher.
+
+---
+
+## User Flow
+
+1.  **Initiate Connection:** Click **"Connect"**.
+2.  **Select Headset:** The interface will search for devices for 5 seconds. The list will update automatically. You can click the `⟳` button to restart the search.
+3.  **Authorize (Live Mode Only):** If using a real device, the EMOTIV Launcher will ask for permission. You must accept it.
+4.  **Connect:** Click on the name of the headset you wish to use.
+5.  **Stream Score:** The interface will show "Calibrating..." and then begin displaying the real-time score.
+6.  **Disconnect:** Click **"Disconnect"** to end the session cleanly.
